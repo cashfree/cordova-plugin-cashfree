@@ -14,6 +14,17 @@ Sample integration project for Cashfree Payment Gateway's Cordova SDK, facilitat
 - Android
 - iOS
 
+## Compatibility
+
+| Plugin | Android SDK (`com.cashfree.pg:api`) | iOS SDK (CocoaPods `CashfreePG`) | Android minSdk | iOS minimum |
+|---|---|---|---|---|
+| 1.2.0 | 2.8.1 | ~> 2.5.3 | 23 | 13.0 |
+| 1.1.0 | 2.4.0 | ~> 2.4.0 | 23 | 13.0 |
+
+- The iOS SDK is distributed through **CocoaPods only**. Swift Package Manager is not supported yet.
+- Tested with `cordova-android` 15 and `cordova-ios` 8. `cordova-ios` 8 or newer is needed because the plugin no longer depends on `cordova-plugin-add-swift-support`.
+- Building with Xcode 27 needs the iOS app deployment target set to 15.0 or higher.
+
 
 ## Installation:
 Install the plugin

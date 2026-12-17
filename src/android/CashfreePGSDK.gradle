@@ -12,7 +12,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.cashfree.pg:api:2.4.0'
+    implementation 'com.cashfree.pg:api:2.8.1'
 }
 android {
   packagingOptions {
