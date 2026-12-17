@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Cordova plugin (`cordova-plugin-cashfree-pg`) that bridges JavaScript apps to the native Cashfree Payment Gateway SDKs on Android and iOS. Current version: **1.1.0**.
+This is a Cordova plugin (`cordova-plugin-cashfree-pg`) that bridges JavaScript apps to the native Cashfree Payment Gateway SDKs on Android and iOS. Current version: **1.2.0**.
 
 ## Build Commands
 
@@ -70,8 +70,8 @@ plugin.xml                          # Cordova plugin manifest
 | `doSubscriptionPayment()` | `doSubscriptionPayment` | Recurring subscriptions |
 
 ### Native SDK Versions
-- **Android:** Cashfree PG API `2.4.0` (via `CashfreePGSDK.gradle`)
-- **iOS:** CashfreePG `~2.4.0` (via CocoaPods)
+- **Android:** Cashfree PG API `2.8.1` (via `CashfreePGSDK.gradle`)
+- **iOS:** CashfreePG `~2.5.3` (via CocoaPods)
 
 ### Platform String Convention
 Both native layers embed a platform/version identifier into each payment object for Cashfree telemetry.
@@ -87,7 +87,7 @@ iOS platform strings vary by payment method:
 | `doWebCheckoutPayment` | `icor-c-{version}-xx-m-s-x-i-{iOSVersion}` |
 | `doSubscriptionPayment` | `icor-s-{version}-xx-m-s-x-i-{iOSVersion}` |
 
-The plugin version string (`1.1.0`) is hardcoded in `www/CFPaymentGateway.ts` and passed to native on every call — update it when releasing a new version.
+The plugin version string (`1.2.0`) is hardcoded in `www/CFPaymentGateway.ts` and passed to native on every call — update it when releasing a new version.
 
 ### iOS-Specific Notes
 - Swift support is built into `cordova-ios` 8.x — `cordova-plugin-add-swift-support` is no longer required and has been removed
@@ -111,3 +111,25 @@ The plugin version string (`1.1.0`) is hardcoded in `www/CFPaymentGateway.ts` an
 - [src/android/CFPaymentGateway.java](src/android/CFPaymentGateway.java) — Android `execute()` dispatcher and callback handler
 - [src/ios/CFPaymentGateway.swift](src/ios/CFPaymentGateway.swift) — iOS command handlers and `CFResponseDelegate` implementation
 - [example-cordova/config.xml](example-cordova/config.xml) — Example app platform config
+
+## Releasing a new version
+
+Bump these together:
+
+1. `src/android/CashfreePGSDK.gradle` — `com.cashfree.pg:api:<version>`
+2. `plugin.xml` — `<pod name="CashfreePG" spec="~>x.y.z"/>` **and** the plugin `version`. `~>2.4.0` only allows 2.4.x, so the pod constraint must be raised for every minor SDK bump.
+3. `package.json` — `version`
+4. `www/CFPaymentGateway.ts` — `const version`, then rebuild `dist/` (see Build Commands; `dist/` and `package-lock.json` are gitignored)
+5. This file and the Compatibility table in `README.md`
+
+Then build the example app on both platforms and run Create Order, Web Checkout and UPI before tagging. The iOS SDK is CocoaPods only (no SPM yet).
+
+`cashfree-pg-api-contract` (npm dependency) is versioned separately. Only bump it together with native support for what it adds — 2.2.0 adds `CFPPIWallet`/`CFPPIWalletPayment`, which this plugin does not handle natively, so it stays on 2.1.1.
+
+## Build gotchas
+
+- `npx tsc` fails locally with `Cannot find name 'module'` unless `@types/node` is installed; install it (or point `--typeRoots` at one) before compiling.
+- `example-cordova/node_modules/cordova-plugin-cashfree-pg` is a symlink to the repo root, so `cordova plugin add ../` fails with "Cannot copy ... to a subdirectory of itself". Remove and re-add the platform instead (`rm -rf platforms/ios && cordova platform add ios`); it installs the plugin through the symlink. A stale `platforms/<os>/pods.json` keeps the old pod version otherwise.
+- Xcode 27: see "Building with Xcode 27" in `example-cordova/README.md` (iOS deployment target 15, Pods target override, `cordova-plugin-advanced-http` header fixes).
+- On a device that already has an app with `com.cashfree.pg.demoapp`, `cordova run android` fails with `INSTALL_FAILED_VERSION_DOWNGRADE`; use `adb install -r -d <apk>`.
+- On Android, `adb shell input tap` can drive the sample for testing. The buttons shift down after Create Order, so re-screenshot before tapping.
