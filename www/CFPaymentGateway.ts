@@ -1,5 +1,5 @@
 const PLUGIN_NAME = "CFPaymentGateway";
-const version = "1.1.0"
+const version = "1.2.0"
 
 declare let cordova: any
 function validateDropInput(cfDropPayment: any) {
